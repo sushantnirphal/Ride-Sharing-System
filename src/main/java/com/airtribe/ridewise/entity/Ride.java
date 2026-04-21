@@ -9,12 +9,15 @@ public class Ride {
     private Driver driver;
     private RideStatus  status;
     private double distance;
-    private FareReceipt fareReceipt;
+    private double fareReceipt;
     private VehicleType vehicleType;
+
+
+
     public Ride( Driver driver) {
 
         this.driver = driver;
-        this.status = RideStatus.REQUESTED;
+        this.status = RideStatus.ASSIGNED;
     }
 
     public Ride() {
@@ -30,7 +33,7 @@ public class Ride {
         this.rideId = rideId;
         this.rider=rider;
         this.driver = driver;
-        this.status = RideStatus.REQUESTED;
+        this.status = RideStatus.ASSIGNED;
         this.vehicleType = vehicleType;
     }
 
@@ -66,11 +69,11 @@ public class Ride {
         this.status = status;
     }
 
-    public FareReceipt getFareReceipt() {
+    public double getFareReceipt() {
         return fareReceipt;
     }
 
-    public void setFareReceipt(FareReceipt fareReceipt) {
+    public void setFareReceipt(double fareReceipt) {
         this.fareReceipt = fareReceipt;
     }
 
@@ -96,5 +99,18 @@ public class Ride {
 
     public void setVehicleType(VehicleType vehicleType) {
         this.vehicleType = vehicleType;
+    }
+
+    @Override
+    public String toString() {
+        return "Ride{" +
+                "rideId='" + rideId + '\'' +
+                ", rider=" + rider +
+                ", driver=" + driver +
+                ", status=" + status+
+                ", distance=" + distance+"Km"+
+                ", fareReceipt=" + getFareReceipt() +
+                ", vehicleType=" + vehicleType +
+                '}';
     }
 }

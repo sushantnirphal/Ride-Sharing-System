@@ -7,17 +7,28 @@ import com.airtribe.ridewise.util.Validator;
 
 import java.sql.SQLOutput;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class RiderServiceImpl implements RiderService {
 
-    IdGenerator idGenerator = new IdGenerator();
-    Map<String, Rider> riders = new HashMap<>();
+    IdGenerator idGenerator;
+    Validator validator;
+    public Map<String, Rider> riders = new LinkedHashMap<>();
+
+    public RiderServiceImpl() {
+        this.idGenerator = new IdGenerator();
+        this.validator = new Validator();
+    }
+
+    public RiderServiceImpl(IdGenerator idGenerator, Validator validator) {
+        this.idGenerator = idGenerator;
+        this.validator = validator;
+    }
 
     @Override
     public Rider registerRider(Rider rider) {
-        Validator validator = new Validator();
         validator.validateRider(rider);
             String riderId = idGenerator.generateRiderId();
             rider.setRiderId(riderId);

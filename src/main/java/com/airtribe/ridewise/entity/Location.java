@@ -9,7 +9,7 @@ public class Location {
     }
 
     public double distanceTo(Location other) {
-        return Math.sqrt(Math.pow(x - other.x, 2) + Math.pow(y - other.y, 2));
+        return Math.round( Math.sqrt(Math.pow(x - other.x, 2) + Math.pow(y - other.y, 2)));
     }
 
     @Override

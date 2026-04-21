@@ -22,7 +22,7 @@ public class PiorityStrategy implements FareStrategy {
 
         double fare = baseStrategy.calculateFare(distance, vehicleType);
 
-        return fare * 1.3; // 30% priority charge
+        return Math.round(fare * 1.3); // 30% priority charge
     }
 
 
