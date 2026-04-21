@@ -16,7 +16,7 @@ public class DefaultFareStrategy implements FareStrategy {
             if (rate == null) {
                 throw new IllegalArgumentException("Invalid vehicle type: " + vehicleType);
             }
-            return FareConfig.BASE_FARE + (rate * distance);
+            return FareConfig.BASE_FARE + Math.round(rate * distance);
 
 
         }

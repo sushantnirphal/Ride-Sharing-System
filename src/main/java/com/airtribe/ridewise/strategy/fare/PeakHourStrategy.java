@@ -17,7 +17,7 @@ public class PeakHourStrategy implements FareStrategy{
 
         double fare = baseStrategy.calculateFare(distance, vehicleType);
 
-        return fare * 1.2; // 20% surge
+        return Math.round(fare * 1.2); // 20% surge
 
 //        double rate =  FareConfig.RATE_PER_KM.get(VehicleType)* distance;
 //        return FareConfig.BASE_FARE + (rate * distance);

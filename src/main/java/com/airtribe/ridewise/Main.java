@@ -14,44 +14,17 @@ import com.airtribe.ridewise.util.IdGenerator;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Scanner;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
 
+        Scanner sc = new Scanner(System.in);
+
         DriverServiceImpl driverService = new DriverServiceImpl();
-        Driver driver1 = new Driver("John Doe", "8530627482", new Location(3,4), true, 10, VehicleType.valueOf("BIKE"));
-        Driver driver2 = new Driver("Jane Smith", "9876543210",new Location(5,9), true, 15, VehicleType.valueOf("AUTO"));
-
-        driverService.registerDriver(driver1);
-        driverService.registerDriver(driver2);
-            System.out.println("All Drivers: "+driverService.getAllDrivers());
-        System.out.println("Available Drivers: "+driverService.getAvailableDrivers());
-
-
-        System.out.println(driverService.getDriverById("DRIVER-2"));
-
-
         RiderServiceImpl riderService = new RiderServiceImpl();
-       Rider rider1 = new Rider("Alice", "1234567890",new Location(4,6));
-       Rider rider2 = new Rider("Bob", "0987654321",new Location(7,8));
-
-        riderService.registerRider(rider1);
-        riderService.registerRider(rider2);
-
-        System.out.println("All Riders: "+riderService.getAllRiders());
-
-        System.out.println("----------------------------------------------");
-
-        driverService.registerDriver(driver1);
-        System.out.println("Driver 1 location: "+driver1.getCurrentLocation());
-        driverService.updateDriverLocation(driver1.getDriverId(), new Location(6,7));
-        System.out.println("Driver 1 location after update: "+driver1.getCurrentLocation());
-
-
-
-        // ---------------- RIDE SERVICE ----------------
         RideServiceImpl rideService = new RideServiceImpl(
                 driverService,
                 riderService,
@@ -59,31 +32,149 @@ public class Main {
                 new DefaultFareStrategy()
         );
 
-        // Step 1: Get available drivers
-        List<Driver> availableDrivers = driverService.getAvailableDrivers();
+        while (true) {
 
-        // Step 2: Request Ride
-        Ride ride = rideService.requestRide(rider1, availableDrivers, VehicleType.valueOf("SUV"));
+            System.out.println("\n===== MENU =====");
+            System.out.println("1. Add Rider");
+            System.out.println("2. Add Driver");
+            System.out.println("3. View Available Drivers");
+            System.out.println("4 View All Drivers");
+            System.out.println("5. Request Ride");
+            System.out.println("6. Complete Ride");
+            System.out.println("7. View Rides");
+            System.out.println("8. View Riders");
+            System.out.println("9. Exit");
+            System.out.print("Enter Your Choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine(); // consume newline
 
-        System.out.println("Ride created with ID: " + ride.getRideId());
+            try {
+                switch (choice) {
 
-        // Step 3: Assign Driver (optional if already assigned)
-        rideService.assignDriver(ride, availableDrivers);
+                    // ---------------- ADD RIDER ----------------
 
-        // Step 4: Calculate Fare
-        rideService.calculateFare(ride.getRideId());
+                    case 1:
+                        System.out.print("Enter Rider Name: ");
+                        String rName = sc.nextLine();
 
-        // Step 5: Complete Ride
-        rideService.completeRide(ride.getRideId());
+                        System.out.print("Enter Phone: ");
+                        String rPhone = sc.nextLine();
 
-        System.out.println("----------------------------------------------");
+                        System.out.println("Enter Location (x y): ");
+                        System.out.print("Enter X coordinate: ");
+                        double rx = sc.nextDouble();
+                        System.out.print("Enter Y coordinate: ");
+                        double ry = sc.nextDouble();
+
+                        Rider rider = new Rider(rName, rPhone, new Location(rx, ry));
+                        riderService.registerRider(rider);
+                        break;
+
+                    // ---------------- ADD DRIVER ----------------
+                    case 2:
+                        System.out.print("Enter Driver Name: ");
+                        String dName = sc.nextLine();
+
+                        System.out.print("Enter Phone: ");
+                        String dPhone = sc.nextLine();
+
+                        System.out.println("Enter Location (x y): ");
+                        System.out.print("Enter X coordinate: ");
+                        double dx = sc.nextDouble();
+                        System.out.print("Enter Y coordinate: ");
+                        double dy = sc.nextDouble();
+
+                        System.out.print("Enter Total Rides: ");
+                        int totalRides = sc.nextInt();
+
+                        System.out.print("Enter Vehicle Type (BIKE/AUTO/SUV): ");
+                        VehicleType type = VehicleType.valueOf(sc.next().toUpperCase());
+
+                        Driver driver = new Driver(dName, dPhone,
+                                new Location(dx, dy), true, totalRides, type);
+
+                        driverService.registerDriver(driver);
+                        break;
+
+                    // ---------------- VIEW AVAILABLE DRIVERS ----------------
+                    case 3:
+                        List<Driver> drivers = driverService.getAvailableDrivers();
+                        System.out.println("Available Drivers: " + drivers);
+                        break;
+
+                    // ---------------- Get All Drivers ----------------
+                        case 4:
+                            List<Driver> allDrivers = driverService.getAllDrivers();
+                            System.out.println("All Drivers: " + allDrivers);
+                            break;
 
 
+                    // ---------------- REQUEST RIDE ----------------
+                    case 5:
+                        System.out.print("Enter Rider ID: ");
+                        String riderId = sc.nextLine();
+
+                        Rider selectedRider = riderService.getAllRiders()
+                                .stream()
+                                .filter(r -> r.getRiderId().equals(riderId))
+                                .findFirst()
+                                .orElse(null);
+
+                        if (selectedRider == null) {
+                            System.out.println("Rider not found!");
+                            break;
+                        }
+
+                        System.out.print("Enter Vehicle Type (BIKE/AUTO/SUV): ");
+                        VehicleType vType = VehicleType.valueOf(sc.next().toUpperCase());
+
+                        Ride ride = rideService.requestRide(
+                                selectedRider,
+                                driverService.getAvailableDrivers(),
+                                vType
+                        );
+
+                        System.out.println("Ride created with ID: " + ride.getRideId());
+                        System.out.println("Driver assigned: " + ride.getDriver().getName());
+                        System.out.println("Vehicle Type: " + ride.getVehicleType());
+                        System.out.println("Total Distance:"+ride.getDistance()+"KM");
+                        System.out.println("Fare: " + ride.getFareReceipt());
+
+                        break;
+
+                    // ---------------- COMPLETE RIDE ----------------
+                    case 6:
+                        System.out.print("Enter Ride ID: ");
+                        String rideId = sc.nextLine();
+
+                        rideService.completeRide(rideId);
+                        break;
+
+                    // ---------------- VIEW RIDES ----------------
+                    case 7:
+                        System.out.println("All Rides:");
+                        rideService.rides.values().forEach(System.out::println);
+                        break;
+
+                    // ---------------- VIEW RIDERS ----------------
+                    case 8:
+                        System.out.println("All Riders:");
+                        System.out.println( riderService.getAllRiders());
+                        break;
 
 
+                    // ---------------- EXIT ----------------
+                    case 9:
+                        System.out.println("Exiting...");
+                        return;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
 
-
-
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
 
     }
 }

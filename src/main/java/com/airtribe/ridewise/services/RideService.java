@@ -23,6 +23,7 @@ public interface RideService {
 
         Ride requestRide(Rider rider, List<Driver>drivers, VehicleType vehicleType);
 
+
         void assignDriver(Ride ride ,List<Driver> drivers);
         void calculateFare(String rideId);
 

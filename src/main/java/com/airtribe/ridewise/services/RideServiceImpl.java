@@ -6,6 +6,7 @@ import com.airtribe.ridewise.entity.Rider;
 import com.airtribe.ridewise.enums.RideStatus;
 import com.airtribe.ridewise.enums.VehicleType;
 import com.airtribe.ridewise.exceptions.NoDriverAvailableException;
+import com.airtribe.ridewise.exceptions.RideNotFoundException;
 import com.airtribe.ridewise.strategy.drive.RideMatchingStrategy;
 import com.airtribe.ridewise.strategy.fare.FareStrategy;
 import com.airtribe.ridewise.util.IdGenerator;
@@ -14,8 +15,8 @@ import java.util.*;
 
 public class RideServiceImpl implements RideService {
 
-    IdGenerator idGenerator = new IdGenerator();
-    Map<String , Ride> rides = new LinkedHashMap<>();
+    public IdGenerator idGenerator = new IdGenerator();
+    public Map<String , Ride> rides = new LinkedHashMap<>();
 
 
     private DriverServiceImpl driverService;
@@ -36,91 +37,107 @@ public class RideServiceImpl implements RideService {
     }
 
 
-  /*  @Override
-    public void requestRide(Rider rider, double location, VehicleType vehicleType) {
+//    public Ride requestRide(Rider rider,
+//                            List<Driver> drivers,
+//                            VehicleType vehicleType) {
+//
+//        String rideId = idGenerator.generateRideId();
+//
+//        // 1. Filter drivers
+//        List<Driver> eligibleDrivers = drivers.stream()
+//                .filter(driver -> driver.isAvaliable())
+//                .filter(driver -> driver.getVehicleType() == vehicleType)
+//                .toList();
+//
+//        if (eligibleDrivers.isEmpty()) {
+//            throw new NoDriverAvailableException("No drivers available");
+//        }
+//
+//        // 2. Match driver using strategy
+//        Driver assignedDriver = matchingStrategy.findDriver(rider, eligibleDrivers);
+//
+//        // 3. Create Ride
+//        Ride ride = new Ride();
+//        ride.setRideId(IdGenerator.generateRideId());
+//        ride.setRider(rider);
+//        ride.setDriver(assignedDriver);
+//        ride.setVehicleType(vehicleType);
+//        ride.setStatus(RideStatus.IN_PROGRESS);
+//
+////        // 4. Mark driver unavailable
+////        assignedDriver.setIsAvaliable(false);
+////
+////        // 5. Calculate fare
+////
+////        double fare = fareStrategy.calculateFare(ride);
+////        ride.setFareReceipt(fare);
+//
+//
+//        double distance = rider.getLocation()
+//                .distanceTo(assignedDriver.getCurrentLocation());
+//
+//        ride.setDriver(assignedDriver);
+//        ride.setDistance(distance);
+//
+//        assignedDriver.setIsAvaliable(false);
+//
+//        rides.put(rideId, ride);
+//
+//        System.out.println("Ride created successfully with ID: " + rideId);
+//
+//
+//        return ride;
+//    }
 
+public Ride requestRide(Rider rider,
+                        List<Driver> drivers,
+                        VehicleType vehicleType) {
 
-       Validator.validateRideRequest(rider, location, vehicleType);
+    String rideId = idGenerator.generateRideId();
 
+    // 1. Filter drivers
+    List<Driver> eligibleDrivers = drivers.stream()
+            .filter(Driver::isAvaliable)
+            .filter(d -> d.getVehicleType() == vehicleType)
+            .toList();
 
-
-        List<Driver> drivers = driverService.getAllDrivers();
-
-        if (drivers.isEmpty()) {
-            throw new NoDriverAvailableException("No drivers available");
-        }
-
-
-        List<Driver> filteredDrivers = new ArrayList<>();
-        for (Driver d : drivers) {
-            if (d.isAvaliable() && d.getVehicleType() == vehicleType) {
-                filteredDrivers.add(d);
-            }
-        }
-
-        if (filteredDrivers.isEmpty()) {
-            throw new NoDriverAvailableException("No driver with required vehicle type");
-        }
-
-
-        Driver driver = matchingStrategy.matchDrivers(filteredDrivers, rider);
-
-        if (driver == null) {
-            throw new NoDriverAvailableException("No suitable driver found");
-        }
-
-        driver.setIsAvaliable(false);
-
-        String rideId = idGenerator.generateRideId();
-       rides.put(rideId, rides.get(rideId));
-
-            Ride ride = new Ride( rideId, rider, driver, location, vehicleType);
-            rides.put(rideId, ride);
-            System.out.println("Ride requested successfully with ID: " + rideId);
-
-
-    }*/
-
-    public Ride requestRide(Rider rider, List<Driver> drivers, VehicleType vehicleType) {
-
-        Driver driver = matchingStrategy.findDriver(rider, drivers);
-
-        if (driver == null) {
-            throw new NoDriverAvailableException("No driver available");
-        }
-
-        double distance = rider.getLocation()
-                .distanceTo(driver.getCurrentLocation());
-
-        Ride ride = new Ride();
-        ride.setRideId(idGenerator.generateRideId());
-       ride.setRide(rider);
-        ride.setDriver(driver);
-        ride.setDistance(distance);
-        ride.setVehicleType(vehicleType);
-        ride.setStatus(RideStatus.REQUESTED);
-        driver.setIsAvaliable(false);
-
-        rides.put(ride.getRideId(), ride);
-
-        return ride;
+    if (eligibleDrivers.isEmpty()) {
+        throw new NoDriverAvailableException("No drivers available");
     }
+
+    // 2. Match driver
+    Driver assignedDriver = matchingStrategy.findDriver(rider, eligibleDrivers);
+
+    // 3. Create ride
+    Ride ride = new Ride();
+    ride.setRideId(rideId);
+    ride.setRider(rider);
+    ride.setDriver(assignedDriver);
+    ride.setVehicleType(vehicleType);
+    ride.setStatus(RideStatus.ASSIGNED);
+
+    // 4. Distance
+    double distance = rider.getLocation()
+            .distanceTo(assignedDriver.getCurrentLocation());
+    ride.setDistance(distance);
+
+    // 5. Fare
+    double fare = fareStrategy.calculateFare(distance, vehicleType);
+    ride.setFareReceipt(fare);
+
+    // 6. Mark driver unavailable
+    assignedDriver.setIsAvaliable(false);
+
+    // 7. Save ride
+    rides.put(rideId, ride);
+
+    return ride;
+}
 
 
 
     @Override
     public void assignDriver(Ride ride , List<Driver> drivers) {
-
-//     Driver driver = matchingStrategy.findDriver(ride.getRide(), drivers);
-//
-//        if (driver == null) {
-//            throw new NoDriverAvailableException("No driver available");
-//        }
-//
-//        ride.setDriver(driver);
-//        ride.setStatus(RideStatus.ASSIGNED);
-//        driver.setIsAvaliable(false);
-
 
         Rider rider = ride.getRider();
 
@@ -177,6 +194,3 @@ public class RideServiceImpl implements RideService {
 
 
 }
-
-
-

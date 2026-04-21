@@ -13,11 +13,21 @@ import java.util.Map;
 public class DriverServiceImpl implements DriverService {
 
     Map<String, Driver> drivers = new LinkedHashMap<>();
-    IdGenerator idGenerator = new IdGenerator();
+    IdGenerator idGenerator;
+    Validator validator;
+
+    public DriverServiceImpl() {
+        this.idGenerator = new IdGenerator();
+        this.validator = new Validator();
+    }
+
+    public DriverServiceImpl(IdGenerator idGenerator, Validator validator) {
+        this.idGenerator = idGenerator;
+        this.validator = validator;
+    }
 
     @Override
     public Driver registerDriver(Driver driver) {
-        Validator validator = new Validator();
         validator.validateDriver(driver);
         driver.setDriverId(idGenerator.generateDriverId());
         drivers.put(driver.getDriverId(), driver);
